@@ -77,6 +77,34 @@ review report under `.whl/review/`.
 
 ## Installation
 
+### With `npx skills add`
+
+This repository is compatible with the
+[open agent skills CLI](https://github.com/vercel-labs/skills).
+
+Verify that the package is discoverable:
+
+```bash
+npx --yes skills add JasonWu55/whl-skill --list
+```
+
+Install globally for Codex:
+
+```bash
+npx --yes skills add JasonWu55/whl-skill -g -a codex -s whl -y --copy
+```
+
+Install globally for Claude Code:
+
+```bash
+npx --yes skills add JasonWu55/whl-skill -g -a claude-code -s whl -y --copy
+```
+
+To opt out of the skills CLI telemetry, prefix the command with
+`DISABLE_TELEMETRY=1`.
+
+### Manual Install
+
 Clone this repository into the local skills directory used by your agent, then
 reload or restart the agent so it can discover `SKILL.md`.
 
