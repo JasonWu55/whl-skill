@@ -3,6 +3,9 @@
 Goal: fully test and review the implementation, fix any bugs found, and re-review
 until clean. Frontend changes get exercised in a real browser.
 
+> Run **Session start** from `SKILL.md` first (read/init codegraph, read `.whl/`
+> state). Then proceed.
+
 ## Steps
 
 ### 1. Choose reviewers and delegate
@@ -15,8 +18,9 @@ Run an independent review by delegating — do not just self-review. Use one or 
   the `/code-review` skill) focused on correctness, edge cases, security, and
   adherence to the plan's success criteria.
 
-Launch independent reviewers concurrently. Give each the diff/changed files and the
-plan's success criteria.
+Launch independent reviewers concurrently. Give each the diff/changed files, the
+plan's success criteria, and the shared rules (they may query the **codegraph MCP**
+to understand surrounding code and use `codegraph_impact` to gauge blast radius).
 
 ### 2. Full test pass
 Run the project's tests, build, typecheck, and lint. Add or run targeted tests for
@@ -31,8 +35,10 @@ Optionally run a Lighthouse/performance pass.
 
 ### 4. Fix bugs, then re-review
 If reviewers or tests surface bugs:
-- Fix them (delegate to implement-style subagents for non-trivial fixes; use
-  context7 MCP for library usage and ui-ux-pro-max + magic MCP for frontend fixes).
+- Fix them (delegate to implement-style subagents for non-trivial fixes — keep their
+  `.whl/subagent/<NN>-<slug>.md` progress files updated; use codegraph MCP to locate
+  the code, context7 MCP for library usage, and ui-ux-pro-max + magic MCP + the
+  frontend craft skills for frontend fixes).
 - **Loop back to step 1/2** and review again. Repeat until tests pass and reviewers
   report no outstanding issues.
 
@@ -40,3 +46,16 @@ If reviewers or tests surface bugs:
 Write a concise review report to `.whl/review/<slug>.md`: what was tested, results,
 bugs found and fixed, residual risks, and confirmation that success criteria are
 met. Summarize the outcome to the user faithfully.
+
+### 6. Tell the user how to run / deploy (always)
+Once implement + review are complete, **always finish by telling the user how to
+start or deploy** what was built — don't just say "done." Derive the real commands
+from the repo (`package.json` scripts, Makefile, Dockerfile/compose, CI config, env
+vars, ports). Give them, concisely:
+- **Run locally**: exact install + start commands, any required env/config, the URL
+  or entrypoint.
+- **Deploy** (if applicable): the build command and the deploy path the project uses
+  (e.g. Docker build/push, a relevant project skill such as `bell-docker-push`, the
+  platform's deploy command). Note any secrets/env that must be set first.
+- Anything the user must do manually (migrations, seeding, credentials).
+If something can't be determined from the repo, say so instead of guessing.

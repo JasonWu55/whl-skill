@@ -3,6 +3,9 @@
 Goal: turn a user request into a researched, validated, task-split plan written to
 `.whl/plan/`, then hand off to implement mode.
 
+> Run **Session start** from `SKILL.md` first (read/init codegraph, read `.whl/`
+> state). Then proceed.
+
 ## Steps
 
 ### 1. Capture the goal
@@ -12,23 +15,39 @@ Restate what the user wants in one or two sentences so scope is explicit.
 Delegate **multiple** subagents in parallel (one `Agent` message, several calls) to
 research the problem from independent angles. Typical splits:
 
-- **Codebase agent(s)** (`Explore` or `general-purpose`): map relevant files,
-  existing patterns, conventions, integration points, constraints.
+- **Codebase agent(s)**: map relevant files, existing patterns, conventions,
+  integration points, constraints. Tell them to use the **codegraph MCP**
+  (`codegraph_explore` first, then `codegraph_search`/`callers`/`callees`/`impact`)
+  as the primary way to understand the code — it's the pre-built index, faster and
+  cheaper than grep/read loops.
 - **Library/API agent(s)**: use **context7 MCP** to pull current usage for every
   library/framework the task will touch. (`resolve-library-id` → `query-docs`.)
 - **Approach/research agent(s)**: compare viable implementation approaches and
   trade-offs; for open factual questions use web search or the `deep-research`
   skill.
-- **Frontend agent (if UI involved)**: have it invoke `ui-ux-pro-max` and use the
-  **magic MCP** to gather component templates, styles, palettes, and UX guidelines.
+- **Frontend agent (REQUIRED whenever any UI/frontend is involved)**: the frontend
+  must be **designed during planning**, not improvised at implement time. Have this
+  agent invoke `ui-ux-pro-max`, use the **magic MCP** for component templates/styles,
+  and pull in the relevant frontend craft skills — `design-taste-frontend`,
+  `redesign-existing-projects` (reworking existing UI), `minimalist-ui`
+  (clean/minimal), `image-to-code` (from a screenshot/mockup). It should produce a
+  concrete frontend plan: design direction/style, palette, typography/font pairing,
+  layout & key components, states, and UX guidelines — so the written plan already
+  carries the design decisions for implement mode to follow.
 
-Give each agent the shared rules from `SKILL.md` and a tight scope. Collect and
+Give each agent the shared rules from `SKILL.md` (including: it may read the
+codegraph whenever it doesn't know something) and a tight scope. Collect and
 synthesize their findings.
 
-### 3. Ask the user clarifying questions
-Based on the research, use `AskUserQuestion` to resolve genuine decisions you can't
-settle yourself: scope boundaries, approach trade-offs, tech/library choices, UX
-direction, non-obvious constraints. Ask only what changes the plan.
+### 3. Discuss with the user (don't under-ask)
+Plan mode is collaborative — **talk with the user as much as it takes** to get the
+plan right rather than guessing. Use `AskUserQuestion` to resolve genuine decisions:
+scope boundaries, approach trade-offs, tech/library choices, UX/design direction,
+non-obvious constraints. Surface options with their trade-offs and your
+recommendation, confirm assumptions, and iterate over several rounds if needed. For
+frontend work, walk the user through the proposed design direction (style, palette,
+layout) and get their sign-off. Prioritize questions that change the plan, but err
+toward discussing more, not less — a fresh session shouldn't inherit ambiguity.
 
 ### 4. Additional research if needed
 If answers open new unknowns, fan out another round of subagents before writing the
@@ -40,10 +59,14 @@ Create `.whl/plan/` and write:
 - `.whl/plan/<slug>.md` — the plan: goal, approach, architecture/key decisions,
   affected files, risks, verification/success criteria, and the chosen library
   usage (cite context7 findings).
-- `.whl/plan/tasks.md` — an ordered task breakdown. Each task: a clear subject,
-  what to do, which files, dependencies, and how to verify it. Size tasks so they
-  can be delegated to individual implement-mode subagents (parallel where
-  independent). Mirror these into the `TaskCreate` tool so progress is trackable.
+- `.whl/plan/tasks.md` — an ordered task breakdown. Each task gets a **unique,
+  stable kebab-case name** (e.g. `02-auth-jwt-refresh`) that won't collide with any
+  other task — this same name is reused as the `.whl/subagent/<NN>-<slug>.md`
+  filename and the `TaskCreate` subject so any session can match them up. Each task:
+  unique name, an explicit **Status** (pending to start), what to do, which files,
+  dependencies, and how to verify it. Size tasks so they can be delegated to
+  individual implement-mode subagents (parallel where independent). Mirror these
+  into the `TaskCreate` tool so progress is trackable.
 
 ### 6. Hand off to implement
 Tell the user the plan is ready at `.whl/plan/` and guide them to run

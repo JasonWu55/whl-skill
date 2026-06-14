@@ -1,12 +1,37 @@
 ---
 name: whl
-description: "Three-mode agentic workflow (plan → implement → review) that orchestrates multiple subagents. Use when the user invokes /whl or asks to plan/implement/review a feature with deep research and multi-agent delegation. plan mode: deep-research via subagents, ask clarifying questions, write a plan to .whl/plan/ and split tasks. implement mode: delegate subagents to build the plan, then auto-enter review. review mode: delegate codex (codex plugin) or a review subagent for full test+review, fix bugs and re-review, use chrome devtools for frontend. Always uses context7 MCP for latest package usage, and ui-ux-pro-max + magic MCP for frontend."
+description: "Three-mode agentic workflow (plan → implement → review) that orchestrates multiple subagents. Use when the user invokes /whl or asks to plan/implement/review a feature with deep research and multi-agent delegation. plan mode: deep-research via subagents, ask clarifying questions, write a plan to .whl/plan/ and split tasks. implement mode: delegate subagents to build the plan, then auto-enter review. review mode: delegate codex (codex plugin) or a review subagent for full test+review, fix bugs and re-review, use chrome devtools for frontend. Always reads/initializes the codegraph MCP index for code intelligence, uses context7 MCP for latest package usage, and ui-ux-pro-max + magic MCP (plus design-taste-frontend, redesign-existing-projects, minimalist-ui, image-to-code) for frontend."
 ---
 
 # whl — Plan / Implement / Review workflow
 
 A staged, multi-agent workflow. The user runs it in one of three modes. Always
-detect the mode first, then follow that mode's reference file.
+run **Session start** first, then detect the mode and follow that mode's reference
+file.
+
+## Session start (run FIRST, every session, every mode)
+
+A session may be a brand-new start OR a continuation of earlier work. Before doing
+anything else, reconstruct context:
+
+1. **Codegraph — read first; initialize if missing.** Codegraph is a SQLite
+   knowledge graph of every symbol/edge/file in the workspace, queried via the
+   codegraph MCP. Use it to understand the codebase before planning or editing.
+   - Check it's available: call `codegraph_status` (pass
+     `projectPath: <project root>` if the server can't detect the workspace).
+   - **If there is no `.codegraph/` index**, initialize it before proceeding — run
+     `codegraph init -i` in the project root (the `-i`/`--index` flag also builds
+     the initial graph). If the `codegraph` CLI isn't installed, tell the user to
+     install it (`npm i -g @colbymchenry/codegraph`, then `codegraph install` to
+     wire up the MCP server) and offer to run init once it's available.
+   - Once indexed, orient yourself with `codegraph_explore` (the primary tool — one
+     call returns the verbatim source of relevant symbols). The file watcher
+     auto-syncs edits, so the index stays current as you work.
+
+2. **Read `.whl/` state to learn what's done vs undone.** Read `.whl/plan/`,
+   every file in `.whl/subagent/`, and `.whl/review/`. These tell you which tasks
+   are pending / in_progress / done / blocked so you resume instead of redoing
+   work. Sync the picture into the task tools (`TaskCreate`/`TaskUpdate`).
 
 ## Mode detection
 
@@ -31,32 +56,62 @@ Read shared rules below in every mode.
 
 ## Shared rules (all modes)
 
-1. **Latest package usage via context7.** Before writing or planning any code that
+1. **Codegraph for code intelligence (main agent AND subagents).** Whenever you —
+   or any subagent — need to understand existing code (how something works, where a
+   symbol is, callers/callees, blast radius of a change), query the codegraph MCP
+   instead of grepping/reading blindly:
+   - `codegraph_explore` — primary; almost any "how/where/what" question in one call
+   - `codegraph_search` — locate a symbol by name
+   - `codegraph_callers` / `codegraph_callees` / `codegraph_impact` — call flow and
+     change impact (use `codegraph_impact` before refactors)
+   - `codegraph_node` — one symbol's full source / all overloads
+   - `codegraph_files` — indexed file structure
+   Pass `projectPath` when the server can't auto-detect the workspace. **Every
+   subagent prompt must tell the agent it can (and should) read the codegraph when
+   it doesn't know something.** If the index is missing, initialize it first (see
+   Session start).
+
+2. **Latest package usage via context7.** Before writing or planning any code that
    touches a library, framework, SDK, or CLI tool, call the context7 MCP
    (`resolve-library-id` then `query-docs`) to confirm current API/usage. Do not
    rely on memory for library specifics. Pass this instruction down to every
    subagent you delegate.
 
-2. **Frontend work.** If the task involves any frontend/UI, you (and your
+3. **Frontend work.** If the task involves any frontend/UI, you (and your
    subagents) must:
    - Invoke the `ui-ux-pro-max` skill for design intelligence (styles, palettes,
      typography, UX guidelines, stack-specific guidance).
    - Use the **magic MCP** (`21st_magic_component_builder` /
      `21st_magic_component_inspiration` / `logo_search`) to find component
      templates and styling before hand-rolling components.
+   - Also lean on these frontend skills where they fit the task (use whichever
+     apply, if available):
+     - `design-taste-frontend` — elevate visual taste / craft
+     - `redesign-existing-projects` — reworking an existing UI
+     - `minimalist-ui` — clean, minimal interfaces
+     - `image-to-code` — when starting from a screenshot/mockup image
 
-3. **Workspace.** All workflow artifacts live under `.whl/` in the project root:
+4. **Workspace.** All workflow artifacts live under `.whl/` in the project root:
    - `.whl/plan/` — plan documents and the task breakdown
    - `.whl/subagent/` — one markdown guide+progress file per delegated subagent
      (cross-session memory; a new session reads these to resume)
    - `.whl/review/` — review reports and findings
    Create these directories as needed.
 
-4. **Multi-agent delegation.** Use the `Agent` tool to fan out work. Launch
-   independent agents in a single message so they run concurrently. Give each
-   agent a tightly-scoped prompt, the relevant files, and the shared rules above.
-   When agents mutate files in parallel, isolate them (e.g. distinct files or
-   `isolation: "worktree"`).
+5. **Unique, resumable task names.** A new session or subagent must be able to read
+   `.whl/` and instantly tell what is done vs undone. So every task gets a **unique,
+   stable name** — a kebab-case slug that never collides with another task (e.g.
+   `02-auth-jwt-refresh`, not just `auth`). Use the same unique name everywhere it
+   appears: the `.whl/subagent/<NN>-<slug>.md` filename, the `tasks.md` entry, and
+   the `TaskCreate` subject. Each task carries an explicit **Status**
+   (pending | in_progress | done | blocked) so progress is unambiguous across
+   sessions. Never reuse a completed task's name for new work.
 
-5. **Faithful reporting.** Report what actually happened — failing tests, skipped
+6. **Multi-agent delegation.** Use the `Agent` tool to fan out work. Launch
+   independent agents in a single message so they run concurrently. Give each
+   agent a tightly-scoped prompt, the relevant files, and the shared rules above
+   (codegraph access, context7, frontend skills). When agents mutate files in
+   parallel, isolate them (e.g. distinct files or `isolation: "worktree"`).
+
+7. **Faithful reporting.** Report what actually happened — failing tests, skipped
    steps, unverified assumptions. Don't claim done until verified.
