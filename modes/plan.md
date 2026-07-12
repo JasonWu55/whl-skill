@@ -27,13 +27,14 @@ research the problem from independent angles. Typical splits:
   skill.
 - **Frontend agent (REQUIRED whenever any UI/frontend is involved)**: the frontend
   must be **designed during planning**, not improvised at implement time. Have this
-  agent invoke `ui-ux-pro-max`, use the **magic MCP** for component templates/styles,
-  and pull in the relevant frontend craft skills — `design-taste-frontend`,
-  `redesign-existing-projects` (reworking existing UI), `minimalist-ui`
-  (clean/minimal), `image-to-code` (from a screenshot/mockup). It should produce a
+  agent invoke `ui-ux-pro-max` and use the **magic MCP** for component
+  templates/styles. It should produce a
   concrete frontend plan: design direction/style, palette, typography/font pairing,
   layout & key components, states, and UX guidelines — so the written plan already
-  carries the design decisions for implement mode to follow.
+  carries the design decisions for implement mode to follow. The ui-ux-pro-max and
+  magic MCP calls are a hard gate (SKILL.md shared rule 3): the agent's report must
+  name the magic components / design guidance it used, and the plan document must
+  record them so implement mode reuses the same sources instead of improvising.
 
 Give each agent the shared rules from `SKILL.md` (including: it may read the
 codegraph whenever it doesn't know something) and a tight scope. Collect and

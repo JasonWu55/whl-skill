@@ -37,8 +37,8 @@ Optionally run a Lighthouse/performance pass.
 If reviewers or tests surface bugs:
 - Fix them (delegate to implement-style subagents for non-trivial fixes — keep their
   `.whl/subagent/<NN>-<slug>.md` progress files updated; use codegraph MCP to locate
-  the code, context7 MCP for library usage, and ui-ux-pro-max + magic MCP + the
-  frontend craft skills for frontend fixes).
+  the code, context7 MCP for library usage, and ui-ux-pro-max + magic MCP for
+  frontend fixes).
 - **Loop back to step 1/2** and review again. Repeat until tests pass and reviewers
   report no outstanding issues.
 

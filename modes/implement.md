@@ -24,12 +24,11 @@ Before coding anything that touches a library/framework/SDK/CLI, use **context7
 MCP** (`resolve-library-id` → `query-docs`) to confirm current API/usage. Pass this
 requirement to every implementing subagent.
 
-### 3. Frontend prep (if UI involved)
-Invoke `ui-ux-pro-max` and use the **magic MCP** to obtain component templates and
-styling before writing UI code. Pull in the relevant frontend craft skills —
-`design-taste-frontend`, `redesign-existing-projects` (reworking existing UI),
-`minimalist-ui` (clean/minimal), `image-to-code` (from a screenshot/mockup). Ensure
-frontend subagents do the same.
+### 3. Frontend prep (if UI involved) — hard gate
+Do NOT write or delegate any UI code until you have invoked `ui-ux-pro-max` AND
+queried the **magic MCP** (`21st_magic_component_inspiration` /
+`21st_magic_component_builder`) for component templates and styling.
+Frontend subagents are under the same gate (see step 4).
 
 ### 4. Delegate implementation (fan-out)
 Use the `Agent` tool to assign tasks to subagents:
@@ -71,7 +70,10 @@ files, and the shared rules —
 - **codegraph access**: tell the agent it can and should query the codegraph MCP
   (`codegraph_explore` etc.) whenever it doesn't understand existing code;
 - **context7** for any library/framework usage;
-- **ui-ux-pro-max + magic MCP + the frontend craft skills** for any UI;
+- **for any UI task: ui-ux-pro-max + magic MCP as mandatory numbered first steps**
+  — the agent must call both BEFORE writing UI code and must state in its report
+  which magic components / design guidance it used (or why none applied); a
+  frontend agent returning without this evidence is re-delegated, not accepted;
 - explicit success criteria;
 - **and an instruction to keep its `.whl/subagent/<NN>-<slug>.md` file updated, lean
   and code-free** — set `Status: in_progress` at start, append terse lines to

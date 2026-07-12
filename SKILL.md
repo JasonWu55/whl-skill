@@ -1,6 +1,6 @@
 ---
 name: whl
-description: "Three-mode agentic workflow (plan → implement → review) that orchestrates multiple subagents. Use when the user invokes /whl or asks to plan/implement/review a feature with deep research and multi-agent delegation. plan mode: deep-research via subagents, ask clarifying questions, write a plan to .whl/plan/ and split tasks. implement mode: delegate subagents to build the plan, then auto-enter review. review mode: delegate codex (codex plugin) or a review subagent for full test+review, fix bugs and re-review, use chrome devtools for frontend. Always reads/initializes the codegraph MCP index for code intelligence, uses context7 MCP for latest package usage, and ui-ux-pro-max + magic MCP (plus design-taste-frontend, redesign-existing-projects, minimalist-ui, image-to-code) for frontend."
+description: "Three-mode agentic workflow (plan → implement → review) that orchestrates multiple subagents. Use when the user invokes /whl or asks to plan/implement/review a feature with deep research and multi-agent delegation. plan mode: deep-research via subagents, ask clarifying questions, write a plan to .whl/plan/ and split tasks. implement mode: delegate subagents to build the plan, then auto-enter review. review mode: delegate codex (codex plugin) or a review subagent for full test+review, fix bugs and re-review, use chrome devtools for frontend. Always reads/initializes the codegraph MCP index for code intelligence, uses context7 MCP for latest package usage, and ui-ux-pro-max + magic MCP for frontend."
 ---
 
 # whl — Plan / Implement / Review workflow
@@ -77,19 +77,21 @@ Read shared rules below in every mode.
    rely on memory for library specifics. Pass this instruction down to every
    subagent you delegate.
 
-3. **Frontend work.** If the task involves any frontend/UI, you (and your
-   subagents) must:
-   - Invoke the `ui-ux-pro-max` skill for design intelligence (styles, palettes,
-     typography, UX guidelines, stack-specific guidance).
-   - Use the **magic MCP** (`21st_magic_component_builder` /
-     `21st_magic_component_inspiration` / `logo_search`) to find component
-     templates and styling before hand-rolling components.
-   - Also lean on these frontend skills where they fit the task (use whichever
-     apply, if available):
-     - `design-taste-frontend` — elevate visual taste / craft
-     - `redesign-existing-projects` — reworking an existing UI
-     - `minimalist-ui` — clean, minimal interfaces
-     - `image-to-code` — when starting from a screenshot/mockup image
+3. **Frontend work — HARD GATE, not a suggestion.** No UI code may be written
+   (by you or any subagent) until BOTH of these have actually been called in
+   that agent's session:
+   - the `ui-ux-pro-max` skill (design intelligence: styles, palettes,
+     typography, UX guidelines, stack-specific guidance), and
+   - the **magic MCP** (`21st_magic_component_inspiration` or
+     `21st_magic_component_builder`; `logo_search` for logos) to source
+     component templates/styling before hand-rolling anything.
+
+   Enforcement:
+   - Every frontend subagent prompt must list these two calls as explicit
+     numbered first steps and require the agent to state in its report which
+     magic components / ui-ux-pro-max guidance it used (or why none applied).
+   - When a frontend subagent returns without evidence of both calls, treat the
+     task as not done — re-delegate with the requirement restated.
 
 4. **Workspace.** All workflow artifacts live under `.whl/` in the project root:
    - `.whl/plan/` — plan documents and the task breakdown
