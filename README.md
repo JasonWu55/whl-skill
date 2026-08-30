@@ -22,6 +22,22 @@ playbooks live under [`modes/`](modes/).
 - Pushes implementation through an independent review and test loop instead of
   stopping after code changes.
 
+## MCP Integrations
+
+The skill uses the following MCP servers throughout its workflow:
+
+| MCP server | Purpose | When it is used |
+| --- | --- | --- |
+| **Codegraph** | Indexes and explores repository structure, symbols, call paths, and change impact. The workflow starts with `codegraph_status`, initializes a missing index, and uses tools such as `codegraph_explore`, `codegraph_search`, and `codegraph_impact`. | At the start of every mode and whenever codebase context is needed. |
+| **Context7** | Fetches current documentation and examples for libraries, frameworks, SDKs, APIs, CLI tools, and cloud services through `resolve-library-id` and `query-docs`. | Before planning or writing code that depends on external packages or services. |
+| **HeroUI React** | Provides current HeroUI v3 component documentation and theme tokens. Frontend work checks `list_components`, then calls `get_component_docs` for components it will use. | Required before planning or implementing frontend base components. |
+| **Magic UI Design** | Supplies registry implementations and examples for animated or visually distinctive interface elements through `searchRegistryItems` or `listRegistryItems`, followed by `getRegistryItem`. | Required during frontend planning and implementation; agents record what they used or why no result applied. |
+| **Chrome DevTools** | Drives the application in a real browser to validate layout, interaction, console output, and network behavior. | During review whenever frontend behavior changed. |
+
+Frontend work also requires the `ui-ux-pro-max` skill for design guidance. It is
+used alongside the HeroUI React and Magic UI Design MCP servers, but is not
+itself an MCP server.
+
 ## Modes
 
 ### Plan
@@ -69,13 +85,45 @@ review report under `.whl/review/`.
 ```text
 .
 +-- SKILL.md
-`-- modes
-    |-- implement.md
-    |-- plan.md
-    `-- review.md
++-- modes
+|   |-- implement.md
+|   |-- plan.md
+|   `-- review.md
+`-- scripts
+    `-- install-integrations.sh
 ```
 
 ## Installation
+
+### Install Required Integrations
+
+The included installer configures Codegraph, Context7, HeroUI React, Magic UI
+Design, and Chrome DevTools MCP. It also installs the `ui-ux-pro-max` companion
+skill. By default it configures every supported agent CLI found on `PATH`:
+
+```bash
+./scripts/install-integrations.sh
+```
+
+Select a specific client or configure both explicitly:
+
+```bash
+./scripts/install-integrations.sh --target codex
+./scripts/install-integrations.sh --target claude
+./scripts/install-integrations.sh --target all
+```
+
+Context7 works without a key at its standard public limits. To enable higher
+limits and private repositories, provide the key through the environment:
+
+```bash
+CONTEXT7_API_KEY="your-key" ./scripts/install-integrations.sh
+```
+
+Use `--dry-run` to inspect commands and `--force` to replace existing MCP
+entries. Existing entries are otherwise preserved. The installer requires
+Node.js 22.12 or newer, npm/npx, a Codex or Claude Code CLI, and a current Chrome
+or Chromium browser for browser review.
 
 ### With `npx skills add`
 
