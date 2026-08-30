@@ -1,6 +1,6 @@
 ---
 name: whl
-description: "Three-mode agentic workflow (plan → implement → review) that orchestrates multiple subagents. Use when the user invokes /whl or asks to plan/implement/review a feature with deep research and multi-agent delegation. plan mode: deep-research via subagents, ask clarifying questions, write a plan to .whl/plan/ and split tasks. implement mode: delegate subagents to build the plan, then auto-enter review. review mode: delegate codex (codex plugin) or a review subagent for full test+review, fix bugs and re-review, use chrome devtools for frontend. Always reads/initializes the codegraph MCP index for code intelligence, uses context7 MCP for latest package usage, and ui-ux-pro-max + magic MCP for frontend."
+description: "Three-mode agentic workflow (plan → implement → review) that orchestrates multiple subagents. Use when the user invokes /whl or asks to plan/implement/review a feature with deep research and multi-agent delegation. plan mode: deep-research via subagents, ask clarifying questions, write a plan to .whl/plan/ and split tasks. implement mode: delegate subagents to build the plan, then auto-enter review. review mode: delegate codex (codex plugin) or a review subagent for full test+review, fix bugs and re-review, use chrome devtools for frontend. Always reads/initializes the codegraph MCP index for code intelligence, uses context7 MCP for latest package usage, and ui-ux-pro-max + heroui-react MCP + magicuidesign-mcp for frontend."
 ---
 
 # whl — Plan / Implement / Review workflow
@@ -78,19 +78,25 @@ Read shared rules below in every mode.
    subagent you delegate.
 
 3. **Frontend work — HARD GATE, not a suggestion.** No UI code may be written
-   (by you or any subagent) until BOTH of these have actually been called in
+   (by you or any subagent) until ALL of these have actually been called in
    that agent's session:
    - the `ui-ux-pro-max` skill (design intelligence: styles, palettes,
      typography, UX guidelines, stack-specific guidance), and
-   - the **magic MCP** (`21st_magic_component_inspiration` or
-     `21st_magic_component_builder`; `logo_search` for logos) to source
-     component templates/styling before hand-rolling anything.
+   - the **heroui-react MCP** for base UI components (forms, buttons, modals,
+     tables, …): `list_components` first to confirm what exists in v3, then
+     `get_component_docs` for each component used (HeroUI v3 Beta — compound
+     patterns like `Card.Header`, Tailwind v4, no Provider), and
+   - the **magicuidesign-mcp** for animated/marketing/visual-flair components:
+     `searchRegistryItems` (or `listRegistryItems`) to find candidates, then
+     `getRegistryItem` with `includeSource`/`includeExamples` for the actual
+     code — before hand-rolling any such component.
 
    Enforcement:
-   - Every frontend subagent prompt must list these two calls as explicit
+   - Every frontend subagent prompt must list these calls as explicit
      numbered first steps and require the agent to state in its report which
-     magic components / ui-ux-pro-max guidance it used (or why none applied).
-   - When a frontend subagent returns without evidence of both calls, treat the
+     HeroUI components / Magic UI registry items / ui-ux-pro-max guidance it
+     used (or why none applied).
+   - When a frontend subagent returns without evidence of these calls, treat the
      task as not done — re-delegate with the requirement restated.
 
 4. **Workspace.** All workflow artifacts live under `.whl/` in the project root:
@@ -109,11 +115,20 @@ Read shared rules below in every mode.
    (pending | in_progress | done | blocked) so progress is unambiguous across
    sessions. Never reuse a completed task's name for new work.
 
-6. **Multi-agent delegation.** Use the `Agent` tool to fan out work. Launch
-   independent agents in a single message so they run concurrently. Give each
-   agent a tightly-scoped prompt, the relevant files, and the shared rules above
-   (codegraph access, context7, frontend skills). When agents mutate files in
-   parallel, isolate them (e.g. distinct files or `isolation: "worktree"`).
+6. **Multi-agent delegation — maximize fan-out.** Use the `Agent` tool to fan out
+   work; parallel delegation is the default, serial work the exception. Rules:
+   - **Never do serially what can be split.** If a task has independent pieces,
+     split it and delegate each piece as its own subagent.
+   - **Launch every currently-unblocked agent in ONE message** (multiple `Agent`
+     calls per message) so they all run concurrently. As agents finish and unblock
+     dependents, immediately launch the next wave — again all at once.
+   - **Do research/reading via subagents too**, not just implementation: anything
+     that is "go find out X" and doesn't need your full context is a delegation
+     candidate. Keep only synthesis, user interaction, and integration in the main
+     agent.
+   - Give each agent a tightly-scoped prompt, the relevant files, and the shared
+     rules above (codegraph access, context7, frontend skills). When agents mutate
+     files in parallel, isolate them (distinct files or `isolation: "worktree"`).
 
 7. **Faithful reporting.** Report what actually happened — failing tests, skipped
    steps, unverified assumptions. Don't claim done until verified.

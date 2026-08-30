@@ -26,17 +26,24 @@ requirement to every implementing subagent.
 
 ### 3. Frontend prep (if UI involved) — hard gate
 Do NOT write or delegate any UI code until you have invoked `ui-ux-pro-max` AND
-queried the **magic MCP** (`21st_magic_component_inspiration` /
-`21st_magic_component_builder`) for component templates and styling.
+queried the **heroui-react MCP** (`list_components` → `get_component_docs`) for
+base components AND the **magicuidesign-mcp** (`searchRegistryItems` →
+`getRegistryItem`) for animated/visual components.
 Frontend subagents are under the same gate (see step 4).
 
-### 4. Delegate implementation (fan-out)
-Use the `Agent` tool to assign tasks to subagents:
+### 4. Delegate implementation (fan-out, wave-based)
+Use the `Agent` tool to assign tasks to subagents. Schedule in **waves**:
 
-- Launch **independent** tasks concurrently (multiple `Agent` calls in one message).
+- **Wave = every task whose blockers are done. Launch the ENTIRE wave in one
+  message** (one `Agent` call per task) — never launch unblocked tasks one at a
+  time. When a wave's agents return, compute the next wave and launch it the same
+  way, until `tasks.md` is exhausted.
+- If a task is large but internally parallel (e.g. several independent endpoints,
+  components, or modules), split it into sub-tasks on the spot — add them to
+  `tasks.md` with unique names — and delegate each as its own subagent.
 - Respect task dependencies — don't start a task until its blockers are done.
-- For tasks that edit overlapping files in parallel, isolate them
-  (`isolation: "worktree"`) or serialize them to avoid conflicts.
+- For tasks that edit overlapping files in parallel, prefer isolating them
+  (`isolation: "worktree"`) over serializing, so the wave stays parallel.
 
 **Per-subagent progress file (required).** For every subagent you delegate, create a
 file BEFORE launching it at `.whl/subagent/<NN>-<slug>.md`, where `<NN>-<slug>` is the
@@ -70,9 +77,10 @@ files, and the shared rules —
 - **codegraph access**: tell the agent it can and should query the codegraph MCP
   (`codegraph_explore` etc.) whenever it doesn't understand existing code;
 - **context7** for any library/framework usage;
-- **for any UI task: ui-ux-pro-max + magic MCP as mandatory numbered first steps**
-  — the agent must call both BEFORE writing UI code and must state in its report
-  which magic components / design guidance it used (or why none applied); a
+- **for any UI task: ui-ux-pro-max + heroui-react MCP + magicuidesign-mcp as
+  mandatory numbered first steps** — the agent must call them BEFORE writing UI
+  code and must state in its report which HeroUI components / Magic UI registry
+  items / design guidance it used (or why none applied); a
   frontend agent returning without this evidence is re-delegated, not accepted;
 - explicit success criteria;
 - **and an instruction to keep its `.whl/subagent/<NN>-<slug>.md` file updated, lean

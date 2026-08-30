@@ -12,8 +12,11 @@ Goal: turn a user request into a researched, validated, task-split plan written 
 Restate what the user wants in one or two sentences so scope is explicit.
 
 ### 2. Deep research via subagents (fan-out)
-Delegate **multiple** subagents in parallel (one `Agent` message, several calls) to
-research the problem from independent angles. Typical splits:
+Delegate subagents in parallel (one `Agent` message, several calls) to research the
+problem from independent angles — **minimum 3, typically 4–6**; a non-trivial goal
+should never get fewer than 3 research agents. Split each angle further when it's
+big (e.g. one codebase agent per subsystem, one library agent per major dependency
+instead of one for all). Typical splits:
 
 - **Codebase agent(s)**: map relevant files, existing patterns, conventions,
   integration points, constraints. Tell them to use the **codegraph MCP**
@@ -27,13 +30,16 @@ research the problem from independent angles. Typical splits:
   skill.
 - **Frontend agent (REQUIRED whenever any UI/frontend is involved)**: the frontend
   must be **designed during planning**, not improvised at implement time. Have this
-  agent invoke `ui-ux-pro-max` and use the **magic MCP** for component
-  templates/styles. It should produce a
+  agent invoke `ui-ux-pro-max`, use the **heroui-react MCP** (`list_components` →
+  `get_component_docs`; `get_theme_variables` for tokens) to pick the base
+  components, and the **magicuidesign-mcp** (`searchRegistryItems` →
+  `getRegistryItem`) for animated/visual components. It should produce a
   concrete frontend plan: design direction/style, palette, typography/font pairing,
   layout & key components, states, and UX guidelines — so the written plan already
-  carries the design decisions for implement mode to follow. The ui-ux-pro-max and
-  magic MCP calls are a hard gate (SKILL.md shared rule 3): the agent's report must
-  name the magic components / design guidance it used, and the plan document must
+  carries the design decisions for implement mode to follow. The ui-ux-pro-max,
+  heroui-react and magicuidesign-mcp calls are a hard gate (SKILL.md shared rule 3):
+  the agent's report must name the HeroUI components / Magic UI registry items /
+  design guidance it used, and the plan document must
   record them so implement mode reuses the same sources instead of improvising.
 
 Give each agent the shared rules from `SKILL.md` (including: it may read the
@@ -51,8 +57,9 @@ layout) and get their sign-off. Prioritize questions that change the plan, but e
 toward discussing more, not less — a fresh session shouldn't inherit ambiguity.
 
 ### 4. Additional research if needed
-If answers open new unknowns, fan out another round of subagents before writing the
-plan. Loop research ↔ questions until the plan can be unambiguous.
+If answers open new unknowns, fan out another round of subagents (again in parallel,
+one per unknown) before writing the plan. Loop research ↔ questions until the plan
+can be unambiguous.
 
 ### 5. Write the plan + split tasks
 Create `.whl/plan/` and write:

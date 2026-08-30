@@ -9,7 +9,12 @@ until clean. Frontend changes get exercised in a real browser.
 ## Steps
 
 ### 1. Choose reviewers and delegate
-Run an independent review by delegating — do not just self-review. Use one or both:
+Run an independent review by delegating — do not just self-review. **Launch at least
+two reviewers, in parallel (one message)** — e.g. codex AND a review subagent, or
+multiple review subagents each owning one dimension (correctness, security,
+plan-adherence). Steps 1–3 are independent: kick off the reviewers, the test pass,
+and the frontend browser pass concurrently (tests/frontend can themselves be
+delegated to subagents) instead of running them one after another. Reviewer options:
 
 - **Codex subagent (preferred for code review):** invoke the codex plugin via the
   `codex:rescue` skill (or the `codex:codex-rescue` agent) to get a second,
@@ -35,10 +40,11 @@ Optionally run a Lighthouse/performance pass.
 
 ### 4. Fix bugs, then re-review
 If reviewers or tests surface bugs:
-- Fix them (delegate to implement-style subagents for non-trivial fixes — keep their
+- Fix them (delegate to implement-style subagents for non-trivial fixes — one
+  subagent per independent bug, launched in parallel in one message; keep their
   `.whl/subagent/<NN>-<slug>.md` progress files updated; use codegraph MCP to locate
-  the code, context7 MCP for library usage, and ui-ux-pro-max + magic MCP for
-  frontend fixes).
+  the code, context7 MCP for library usage, and ui-ux-pro-max + heroui-react MCP +
+  magicuidesign-mcp for frontend fixes).
 - **Loop back to step 1/2** and review again. Repeat until tests pass and reviewers
   report no outstanding issues.
 
